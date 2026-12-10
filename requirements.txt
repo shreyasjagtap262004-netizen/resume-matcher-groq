@@ -1,0 +1,44 @@
+
+
+# Groq API
+groq
+
+# Environment variables
+python-dotenv
+
+# LangChain framework
+langchain
+langchain-core
+langchain-groq
+
+# Document loading
+pypdf
+pymupdf
+
+# Text processing
+langchain-text-splitters
+
+# Vector databases
+chromadb
+faiss-cpu
+
+# Embeddings
+sentence-transformers
+
+# Data processing
+numpy
+pandas
+
+# API development
+fastapi
+uvicorn
+
+# HTTP requests
+requests
+
+# Data validation
+pydantic
+
+# Jupyter notebook
+ipykernel
+uv

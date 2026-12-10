@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Description Analyzer &amp; Resume Match Studio</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121a2f;
+      --surface-2: #18223d;
+      --border: #263356;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.14);
+      --cyan: #06b6d4;
+      --cyan-soft: rgba(6, 182, 212, 0.14);
+      --radius: 14px;
+      --shadow: 0 18px 45px rgba(2, 6, 23, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.18), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(6, 182, 212, 0.12), transparent 32%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--cyan));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .status-dot.warn {
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(340px, 460px) minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: rgba(18, 26, 47, 0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .panel-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .optional-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--cyan-soft);
+      color: #67e8f9;
+      border: 1px solid rgba(6, 182, 212, 0.25);
+    }
+
+    .btn-row-mini {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mini-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    textarea {
+      width: 100%;
+      background: #0d1427;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    textarea::placeholder {
+      color: #64748b;
+    }
+
+    .field-group + .field-group {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(38, 51, 86, 0.7);
+    }
+
+    .dropzone {
+      border: 1.5px dashed #364775;
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      background: rgba(13, 20, 39, 0.7);
+      cursor: pointer;
+      margin-bottom: 10px;
+      transition: all 0.15s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(99, 102, 241, 0.08);
+    }
+
+    .dropzone-text {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .dropzone-text strong {
+      color: var(--accent-hover);
+    }
+
+    .file-badge {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      font-size: 0.82rem;
+    }
+
+    .file-badge.visible {
+      display: flex;
+    }
+
+    .primary-btn {
+      margin-top: 18px;
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), #4f46e5);
+      color: #fff;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 10px 24px rgba(79, 70, 229, 0.35);
+      transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 28px rgba(79, 70, 229, 0.45);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      width: 17px;
+      height: 17px;
+      border: 2.5px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      display: none;
+    }
+
+    .primary-btn.loading .spinner {
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .error-banner {
+      display: none;
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: var(--rose-soft);
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      color: #fecdd3;
+      font-size: 0.86rem;
+    }
+
+    .error-banner.visible {
+      display: block;
+    }
+
+    /* Output Area */
+    .output-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 58px 24px;
+      color: var(--muted);
+    }
+
+    .empty-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+    }
+
+    .empty-state h2 {
+      color: var(--text);
+      font-size: 1.12rem;
+      margin-bottom: 6px;
+    }
+
+    .empty-state p {
+      max-width: 460px;
+      margin: 0 auto;
+      font-size: 0.9rem;
+    }
+
+    /* Recommendation Score Card */
+    .match-card {
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      background: linear-gradient(160deg, rgba(24, 34, 61, 0.96), rgba(18, 26, 47, 0.96));
+    }
+
+    .match-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 22px;
+      margin-bottom: 18px;
+    }
+
+    .gauge-wrap {
+      position: relative;
+      width: 118px;
+      height: 118px;
+      flex-shrink: 0;
+    }
+
+    .gauge-svg {
+      transform: rotate(-90deg);
+      width: 118px;
+      height: 118px;
+    }
+
+    .gauge-bg {
+      fill: none;
+      stroke: #223054;
+      stroke-width: 10;
+    }
+
+    .gauge-fill {
+      fill: none;
+      stroke: var(--green);
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-dasharray: 314.16;
+      stroke-dashoffset: 314.16;
+      transition: stroke-dashoffset 0.8s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+    }
+
+    .gauge-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gauge-percent {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .gauge-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .match-summary-col {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .verdict-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .verdict-high { background: var(--green-soft); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .verdict-mid { background: var(--amber-soft); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .verdict-low { background: var(--rose-soft); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35); }
+
+    .match-summary-text {
+      font-size: 0.92rem;
+      color: #dbeafe;
+    }
+
+    .match-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 680px) {
+      .match-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sub-card {
+      background: rgba(13, 20, 39, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 14px;
+    }
+
+    .sub-card h4 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .sub-card p {
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+
+    /* Structured JD Output */
+    .output-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: #0d1427;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .job-header-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.16), rgba(6, 182, 212, 0.1));
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      margin-bottom: 16px;
+    }
+
+    .job-title-value {
+      font-size: 1.32rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .exp-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(13, 20, 39, 0.8);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: #cbd5e1;
+    }
+
+    .jd-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 680px) {
+      .jd-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .full-span {
+      grid-column: 1 / -1;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      background: var(--accent-soft);
+      color: #c7d2fe;
+      border: 1px solid rgba(99, 102, 241, 0.25);
+    }
+
+    .chip.green {
+      background: var(--green-soft);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .chip.rose {
+      background: var(--rose-soft);
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.3);
+    }
+
+    .chip.cyan {
+      background: var(--cyan-soft);
+      color: #67e8f9;
+      border-color: rgba(6, 182, 212, 0.28);
+    }
+
+    .chip.neutral {
+      background: var(--surface-2);
+      color: #cbd5e1;
+      border-color: var(--border);
+    }
+
+    .clean-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .clean-list li {
+      position: relative;
+      padding-left: 16px;
+      font-size: 0.88rem;
+      color: #e2e8f0;
+    }
+
+    .clean-list li::before {
+      content: "•";
+      position: absolute;
+      left: 3px;
+      color: var(--accent-hover);
+      font-weight: bold;
+    }
+
+    pre.json-box {
+      background: #0a0f1e;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      color: #a5f3fc;
+      line-height: 1.5;
+    }
+
+    .hint-note {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(6, 182, 212, 0.08);
+      border: 1px dashed rgba(6, 182, 212, 0.35);
+      color: #bae6fd;
+      font-size: 0.86rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">JD</div>
+        <div>
+          <h1>Job Description Analyzer &amp; Resume Matcher</h1>
+          <div class="subtitle">Extract structured job insights &amp; check how strongly a job matches your resume</div>
+        </div>
+      </div>
+      <div class="status-pill" id="healthPill">
+        <span class="status-dot" id="healthDot"></span>
+        <span id="healthText">Checking API...</span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- Left Input Column -->
+      <section class="card">
+        <div class="field-group">
+          <div class="panel-header">
+            <label class="panel-title" for="jdInput">Job Description</label>
+            <div class="btn-row-mini">
+              <button type="button" class="mini-btn" id="sampleJdBtn">Load Sample JD</button>
+              <button type="button" class="mini-btn" id="clearJdBtn">Clear</button>
+            </div>
+          </div>
+          <textarea
+            id="jdInput"
+            rows="9"
+            placeholder="Paste the job description here (role, requirements, skills, qualifications, experience, responsibilities)..."
+          ></textarea>
+        </div>
+
+        <div class="field-group">
+          <div class="panel-header">
+            <label class="panel-title" for="resumeInput">
+              Your Resume
+              <span class="optional-tag">For % Match</span>
+            </label>
+            <div class="btn-row-mini">
+              <button type="button" class="mini-btn" id="sampleResumeBtn">Sample Resume</button>
+              <button type="button" class="mini-btn" id="clearResumeBtn">Clear</button>
+            </div>
+          </div>
+
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload resume file">
+            <input type="file" id="resumeFile" accept=".pdf,.docx,.txt,.md" hidden />
+            <div class="dropzone-text">
+              <strong>Upload Resume</strong> (PDF, DOCX, TXT) or drag &amp; drop here
+            </div>
+          </div>
+
+          <div class="file-badge" id="fileBadge">
+            <span id="fileNameLabel">resume.pdf</span>
+            <button type="button" class="mini-btn" id="removeFileBtn">Remove</button>
+          </div>
+
+          <textarea
+            id="resumeInput"
+            rows="7"
+            placeholder="Or paste your resume text here to get a job recommendation percentage (0–100%) and skill gap breakdown..."
+          ></textarea>
+        </div>
+
+        <button type="button" class="primary-btn" id="analyzeBtn">
+          <span class="spinner" id="btnSpinner"></span>
+          <span id="btnLabel">Get Structured Output</span>
+        </button>
+
+        <div class="error-banner" id="errorBanner"></div>
+      </section>
+
+      <!-- Right Output Column -->
+      <section class="output-stack" id="outputPanel">
+        <div class="card empty-state" id="emptyState">
+          <div class="empty-icon">✦</div>
+          <h2>Ready to Analyze</h2>
+          <p>
+            Enter a job description on the left and click <strong>Get Structured Output</strong>.
+            Add your resume (file or text) to also receive a <strong>Job Recommendation %</strong>, matched skills, and gap tips.
+          </p>
+        </div>
+
+        <!-- Recommendation Card -->
+        <div class="card match-card hidden" id="matchCard">
+          <div class="panel-header">
+            <div class="panel-title">Resume Job Recommendation</div>
+          </div>
+          <div class="match-hero">
+            <div class="gauge-wrap">
+              <svg class="gauge-svg" viewBox="0 0 120 120">
+                <circle class="gauge-bg" cx="60" cy="60" r="50"></circle>
+                <circle class="gauge-fill" id="gaugeCircle" cx="60" cy="60" r="50"></circle>
+              </svg>
+              <div class="gauge-center">
+                <span class="gauge-percent" id="matchPercentText">0%</span>
+                <span class="gauge-label">Match</span>
+              </div>
+            </div>
+            <div class="match-summary-col">
+              <div class="verdict-badge" id="verdictBadge">Recommended</div>
+              <p class="match-summary-text" id="matchSummaryText"></p>
+            </div>
+          </div>
+
+          <div class="match-grid">
+            <div class="sub-card">
+              <h4>Matched Skills</h4>
+              <div class="chips" id="matchedSkillsList"></div>
+            </div>
+            <div class="sub-card">
+              <h4>Missing / Gap Skills</h4>
+              <div class="chips" id="missingSkillsList"></div>
+            </div>
+            <div class="sub-card">
+              <h4>Experience Alignment</h4>
+              <p id="expAlignmentText"></p>
+            </div>
+            <div class="sub-card">
+              <h4>Education Alignment</h4>
+              <p id="eduAlignmentText"></p>
+            </div>
+            <div class="sub-card full-span">
+              <h4>Recommendations to Improve Fit</h4>
+              <ul class="clean-list" id="tipsList"></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="hint-note hidden" id="noResumeHint">
+          Tip: Add your resume in the <strong>Your Resume</strong> field and click analyze again to get a personalized <strong>Job Recommendation %</strong> and skill-gap report.
+        </div>
+
+        <!-- Structured Job Description Card -->
+        <div class="card hidden" id="structuredCard">
+          <div class="output-toolbar">
+            <div class="panel-title">Structured Job Output</div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <div class="tabs">
+                <button type="button" class="tab-btn active" id="tabFormatted">Formatted</button>
+                <button type="button" class="tab-btn" id="tabJson">Raw JSON</button>
+              </div>
+              <button type="button" class="mini-btn" id="copyJsonBtn">Copy JSON</button>
+            </div>
+          </div>
+
+          <div id="formattedView">
+            <div class="job-header-banner">
+              <div>
+                <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted);">Job Title</div>
+                <div class="job-title-value" id="outJobTitle">—</div>
+              </div>
+              <div class="exp-pill">Experience: <strong id="outExperience">Not specified</strong></div>
+            </div>
+
+            <div class="jd-grid">
+              <div class="sub-card">
+                <h4>Technical Skills</h4>
+                <div class="chips" id="outTechSkills"></div>
+              </div>
+              <div class="sub-card">
+                <h4>Soft Skills</h4>
+                <div class="chips" id="outSoftSkills"></div>
+              </div>
+              <div class="sub-card">
+                <h4>Tools &amp; Technologies</h4>
+                <div class="chips" id="outTools"></div>
+              </div>
+              <div class="sub-card">
+                <h4>Educational Qualifications</h4>
+                <ul class="clean-list" id="outEducation"></ul>
+              </div>
+              <div class="sub-card full-span">
+                <h4>Key Responsibilities</h4>
+                <ul class="clean-list" id="outResponsibilities"></ul>
+              </div>
+              <div class="sub-card full-span">
+                <h4>Important Keywords</h4>
+                <div class="chips" id="outKeywords"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="jsonView" class="hidden">
+            <pre class="json-box" id="rawJsonOutput"></pre>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const jdInput = document.getElementById("jdInput");
+    const resumeInput = document.getElementById("resumeInput");
+    const resumeFile = document.getElementById("resumeFile");
+    const dropzone = document.getElementById("dropzone");
+    const fileBadge = document.getElementById("fileBadge");
+    const fileNameLabel = document.getElementById("fileNameLabel");
+    const removeFileBtn = document.getElementById("removeFileBtn");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const btnLabel = document.getElementById("btnLabel");
+    const errorBanner = document.getElementById("errorBanner");
+
+    const emptyState = document.getElementById("emptyState");
+    const matchCard = document.getElementById("matchCard");
+    const noResumeHint = document.getElementById("noResumeHint");
+    const structuredCard = document.getElementById("structuredCard");
+
+    const tabFormatted = document.getElementById("tabFormatted");
+    const tabJson = document.getElementById("tabJson");
+    const formattedView = document.getElementById("formattedView");
+    const jsonView = document.getElementById("jsonView");
+    const copyJsonBtn = document.getElementById("copyJsonBtn");
+
+    let latestResponseData = null;
+    let selectedFile = null;
+
+    const SAMPLE_JD = `We are looking for a Junior Data Scientist.
+
+Requirements:
+- Python and SQL
+- Pandas and NumPy
+- Machine Learning fundamentals
+- Power BI for dashboards and reporting
+- Good communication and teamwork skills
+- MCA or Bachelor's degree in Computer Science or related field
+- 0-2 years of experience (Freshers can apply)
+
+Responsibilities:
+- Clean and analyze structured datasets
+- Build and evaluate predictive ML models
+- Create interactive business dashboards`;
+
+    const SAMPLE_RESUME = `Shreyas Jagtap
+Education: MCA (Master of Computer Applications)
+
+Technical Skills:
+- Programming: Python, SQL
+- Data Libraries: Pandas, NumPy, Matplotlib
+- ML & AI: Scikit-learn, Machine Learning fundamentals, Prompt Engineering, LangChain
+- BI & Tools: Power BI, Excel, Git, VS Code
+
+Projects:
+1. Sales Data Cleaning & Analytics Pipeline using Python, Pandas, and NumPy.
+2. Job Description Analyzer using LangChain, Pydantic structured outputs, and Groq LLMs.
+
+Soft Skills:
+- Analytical problem solving, clear communication, quick learner`;
+
+    async function checkHealth() {
+      const dot = document.getElementById("healthDot");
+      const text = document.getElementById("healthText");
+      try {
+        const res = await fetch("/api/health");
+        const data = await res.json();
+        if (data.groq_configured) {
+          dot.classList.remove("warn");
+          text.textContent = "Backend Ready (Groq API)";
+        } else {
+          dot.classList.add("warn");
+          text.textContent = "GROQ_API_KEY missing in .env";
+        }
+      } catch {
+        dot.classList.add("warn");
+        text.textContent = "Backend Unreachable";
+      }
+    }
+
+    function updateButtonLabel() {
+      if (analyzeBtn.classList.contains("loading")) return;
+      const hasResume = resumeInput.value.trim().length > 0 || selectedFile !== null;
+      btnLabel.textContent = hasResume
+        ? "Get Structured Output & Match %"
+        : "Get Structured Output";
+    }
+
+    function showError(message) {
+      errorBanner.textContent = message;
+      errorBanner.classList.add("visible");
+    }
+
+    function clearError() {
+      errorBanner.textContent = "";
+      errorBanner.classList.remove("visible");
+    }
+
+    function renderChips(container, items, chipClass = "") {
+      container.innerHTML = "";
+      if (!items || items.length === 0) {
+        const empty = document.createElement("span");
+        empty.className = "chip neutral";
+        empty.textContent = "Not specified";
+        container.appendChild(empty);
+        return;
+      }
+      items.forEach((item) => {
+        const span = document.createElement("span");
+        span.className = `chip ${chipClass}`.trim();
+        span.textContent = item;
+        container.appendChild(span);
+      });
+    }
+
+    function renderList(container, items) {
+      container.innerHTML = "";
+      if (!items || items.length === 0) {
+        const li = document.createElement("li");
+        li.textContent = "Not specified";
+        container.appendChild(li);
+        return;
+      }
+      items.forEach((item) => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        container.appendChild(li);
+      });
+    }
+
+    function renderStructuredJob(job) {
+      document.getElementById("outJobTitle").textContent = job.job_title || "Not specified";
+      document.getElementById("outExperience").textContent = job.experience || "Not specified";
+
+      renderChips(document.getElementById("outTechSkills"), job.technical_skills);
+      renderChips(document.getElementById("outSoftSkills"), job.soft_skills, "cyan");
+      renderChips(document.getElementById("outTools"), job.tools_and_technologies, "neutral");
+      renderChips(document.getElementById("outKeywords"), job.important_keywords, "cyan");
+      renderList(document.getElementById("outEducation"), job.educational_qualifications);
+      renderList(document.getElementById("outResponsibilities"), job.key_responsibilities);
+    }
+
+    function renderMatchRecommendation(match) {
+      if (!match) {
+        matchCard.classList.add("hidden");
+        noResumeHint.classList.remove("hidden");
+        return;
+      }
+
+      noResumeHint.classList.add("hidden");
+      matchCard.classList.remove("hidden");
+
+      const pct = Math.max(0, Math.min(100, Number(match.match_percentage) || 0));
+      const circumference = 2 * Math.PI * 50; // 314.16
+      const offset = circumference - (pct / 100) * circumference;
+
+      const gaugeCircle = document.getElementById("gaugeCircle");
+      const verdictBadge = document.getElementById("verdictBadge");
+
+      let strokeColor = "var(--rose)";
+      let verdictClass = "verdict-low";
+      if (pct >= 75) {
+        strokeColor = "var(--green)";
+        verdictClass = "verdict-high";
+      } else if (pct >= 50) {
+        strokeColor = "var(--amber)";
+        verdictClass = "verdict-mid";
+      }
+
+      gaugeCircle.style.stroke = strokeColor;
+      requestAnimationFrame(() => {
+        gaugeCircle.style.strokeDashoffset = offset.toFixed(2);
+      });
+
+      document.getElementById("matchPercentText").textContent = `${pct}%`;
+      verdictBadge.className = `verdict-badge ${verdictClass}`;
+      verdictBadge.textContent = `${match.recommendation_verdict || "Match"} (${pct}%)`;
+      document.getElementById("matchSummaryText").textContent = match.summary || "";
+
+      renderChips(document.getElementById("matchedSkillsList"), match.matched_skills, "green");
+      renderChips(document.getElementById("missingSkillsList"), match.missing_skills, "rose");
+      document.getElementById("expAlignmentText").textContent = match.experience_alignment || "Not specified";
+      document.getElementById("eduAlignmentText").textContent = match.education_alignment || "Not specified";
+      renderList(document.getElementById("tipsList"), match.improvement_tips);
+    }
+
+    async function handleFileUpload(file) {
+      if (!file) return;
+      clearError();
+      selectedFile = file;
+      fileNameLabel.textContent = `Extracting "${file.name}"...`;
+      fileBadge.classList.add("visible");
+
+      const formData = new FormData();
+      formData.append("resume_file", file);
+
+      try {
+        const res = await fetch("/api/extract-resume", {
+          method: "POST",
+          body: formData,
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || "Could not extract text from file.");
+        }
+        resumeInput.value = data.text;
+        fileNameLabel.textContent = `${data.filename} (${data.char_count} chars extracted)`;
+        updateButtonLabel();
+      } catch (err) {
+        selectedFile = null;
+        fileBadge.classList.remove("visible");
+        showError(err.message);
+        updateButtonLabel();
+      }
+    }
+
+    async function runAnalysis() {
+      clearError();
+      const description = jdInput.value.trim();
+      if (!description) {
+        showError("Please enter a job description first.");
+        jdInput.focus();
+        return;
+      }
+
+      analyzeBtn.disabled = true;
+      analyzeBtn.classList.add("loading");
+      btnLabel.textContent = "Analyzing with LLM...";
+
+      try {
+        const formData = new FormData();
+        formData.append("job_description", description);
+        formData.append("resume_text", resumeInput.value.trim());
+        if (selectedFile && !resumeInput.value.trim()) {
+          formData.append("resume_file", selectedFile);
+        }
+
+        const res = await fetch("/api/analyze", {
+          method: "POST",
+          body: formData,
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.detail || "Failed to analyze job description.");
+        }
+
+        latestResponseData = data;
+        emptyState.classList.add("hidden");
+        structuredCard.classList.remove("hidden");
+
+        renderMatchRecommendation(data.match_recommendation);
+        renderStructuredJob(data.structured_job);
+        document.getElementById("rawJsonOutput").textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        analyzeBtn.disabled = false;
+        analyzeBtn.classList.remove("loading");
+        updateButtonLabel();
+      }
+    }
+
+    // Event wiring
+    resumeInput.addEventListener("input", updateButtonLabel);
+    analyzeBtn.addEventListener("click", runAnalysis);
+
+    document.getElementById("sampleJdBtn").addEventListener("click", () => {
+      jdInput.value = SAMPLE_JD;
+      clearError();
+    });
+
+    document.getElementById("clearJdBtn").addEventListener("click", () => {
+      jdInput.value = "";
+      clearError();
+    });
+
+    document.getElementById("sampleResumeBtn").addEventListener("click", () => {
+      resumeInput.value = SAMPLE_RESUME;
+      selectedFile = null;
+      fileBadge.classList.remove("visible");
+      updateButtonLabel();
+      clearError();
+    });
+
+    document.getElementById("clearResumeBtn").addEventListener("click", () => {
+      resumeInput.value = "";
+      selectedFile = null;
+      resumeFile.value = "";
+      fileBadge.classList.remove("visible");
+      updateButtonLabel();
+      clearError();
+    });
+
+    removeFileBtn.addEventListener("click", () => {
+      selectedFile = null;
+      resumeFile.value = "";
+      fileBadge.classList.remove("visible");
+      updateButtonLabel();
+    });
+
+    dropzone.addEventListener("click", () => resumeFile.click());
+    dropzone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        resumeFile.click();
+      }
+    });
+
+    resumeFile.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleFileUpload(e.target.files[0]);
+      }
+    });
+
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+
+    dropzone.addEventListener("dragleave", () => {
+      dropzone.classList.remove("dragover");
+    });
+
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleFileUpload(e.dataTransfer.files[0]);
+      }
+    });
+
+    tabFormatted.addEventListener("click", () => {
+      tabFormatted.classList.add("active");
+      tabJson.classList.remove("active");
+      formattedView.classList.remove("hidden");
+      jsonView.classList.add("hidden");
+    });
+
+    tabJson.addEventListener("click", () => {
+      tabJson.classList.add("active");
+      tabFormatted.classList.remove("active");
+      jsonView.classList.remove("hidden");
+      formattedView.classList.add("hidden");
+    });
+
+    copyJsonBtn.addEventListener("click", async () => {
+      if (!latestResponseData) return;
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(latestResponseData, null, 2));
+        copyJsonBtn.textContent = "Copied!";
+        setTimeout(() => {
+          copyJsonBtn.textContent = "Copy JSON";
+        }, 1500);
+      } catch {
+        showError("Clipboard copy failed. Switch to Raw JSON tab to copy manually.");
+      }
+    });
+
+    checkHealth();
+    updateButtonLabel();
+  </script>
+</body>
+</html>
